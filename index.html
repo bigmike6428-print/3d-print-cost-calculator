@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>3D Print Cost Calculator</title>
+<meta name="claude:search" content="Marketing landing page for 3D Print Cost Calculator, an Android app. Explains how it turns a photo of a 3D print into a material cost, print time, and price estimate. Styled like an engineering spec sheet with dimension-line callouts. Includes an FAQ and a link to the Google Play listing.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Take a photo of a 3D print and get an instant cost estimate: material weight, print time, and price. Free to try on Android.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* layout: single scrolling column, hero with dimensioned illustration, spec-sheet sections below */
+  :root {
+    --bg: #f4f1ea;
+    --surface: #ffffff;
+    --ink: #1c1a16;
+    --ink-soft: #5b564c;
+    --line: #d8d2c4;
+    --accent: #d9641e;
+    --accent-ink: #ffffff;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1f33;
+      --surface: #142844;
+      --ink: #eef3fa;
+      --ink-soft: #9fb3cc;
+      --line: #27456b;
+      --accent: #ff8a3d;
+      --accent-ink: #141414;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1f33;
+    --surface: #142844;
+    --ink: #eef3fa;
+    --ink-soft: #9fb3cc;
+    --line: #27456b;
+    --accent: #ff8a3d;
+    --accent-ink: #141414;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  a { color: inherit; }
+
+  h1, h2, h3 {
+    font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    margin: 0;
+  }
+  .mono {
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- top bar ---- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 0 0;
+  }
+  .topbar img { width: 32px; height: 32px; border-radius: 8px; display: block; }
+  .topbar span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  /* ---- hero ---- */
+  .hero {
+    padding: 48px 0 40px;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 36px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (max-width: 680px) {
+    .hero { grid-template-columns: 1fr; padding-top: 28px; }
+  }
+  .hero h1 {
+    font-size: clamp(34px, 6vw, 54px);
+    line-height: 0.98;
+  }
+  .hero .accent { color: var(--accent); }
+  .hero p.sub {
+    font-size: 18px;
+    color: var(--ink-soft);
+    max-width: 46ch;
+    margin: 18px 0 26px;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    padding: 14px 22px;
+    border-radius: 3px;
+    border: 1px solid var(--accent);
+  }
+  .cta:hover { opacity: 0.92; }
+  .cta-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .price-note { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--ink-soft); }
+
+  /* ---- hero diagram ---- */
+  .diagram-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 22px 18px 18px;
+  }
+  .diagram-card .label-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .callout {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    fill: var(--ink);
+  }
+  .callout-bg { fill: var(--surface); stroke: var(--line); }
+  .dim-line { stroke: var(--ink-soft); stroke-width: 1; }
+  .leader { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+  .layer-line { stroke: var(--line); stroke-width: 1; }
+  .object-outline { fill: none; stroke: var(--ink); stroke-width: 2; }
+
+  /* ---- section shells ---- */
+  section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: none; }
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  section h2 { font-size: clamp(26px, 4vw, 34px); margin-bottom: 30px; max-width: 24ch; }
+
+  /* ---- steps ---- */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 680px) { .steps { grid-template-columns: 1fr; } }
+  .step {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px;
+    background: var(--surface);
+  }
+  .step .num {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--accent);
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .step svg { margin-bottom: 14px; }
+  .step h3 { font-size: 19px; margin-bottom: 8px; text-transform: none; letter-spacing: 0; }
+  .step p { color: var(--ink-soft); font-size: 15px; margin: 0; }
+
+  /* ---- audience cards ---- */
+  .audience {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 680px) { .audience { grid-template-columns: 1fr; } }
+  .audience-card {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 24px;
+  }
+  .audience-card .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin-bottom: 14px;
+  }
+  .audience-card h3 { font-size: 21px; text-transform: none; letter-spacing: 0; margin-bottom: 10px; }
+  .audience-card p { color: var(--ink-soft); font-size: 15px; }
+
+  /* ---- spec table ---- */
+  .spec {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .spec tr { border-bottom: 1px solid var(--line); }
+  .spec tr:last-child { border-bottom: none; }
+  .spec td { padding: 14px 0; vertical-align: top; }
+  .spec td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    width: 34%;
+    padding-right: 16px;
+  }
+  .spec td:last-child { font-size: 15.5px; }
+
+  /* ---- faq ---- */
+  .faq-item { padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-item h3 {
+    font-size: 17px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+    font-family: 'IBM Plex Sans', sans-serif;
+    margin-bottom: 8px;
+  }
+  .faq-item p { color: var(--ink-soft); margin: 0; font-size: 15px; }
+
+  footer {
+    padding: 40px 0 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  footer .mono { font-size: 13px; color: var(--ink-soft); }
+  footer .cta { padding: 11px 18px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <img src="icon.png" alt="3D Print Cost Calculator icon">
+    <span>3D Print Cost Calculator — Android</span>
+  </div>
+
+  <section class="hero" style="padding-top:28px;">
+    <div>
+      <h1>Know what your print<br>actually <span class="accent">costs.</span></h1>
+      <p class="sub">Photograph a 3D print and get a real cost estimate back in under a minute — material used, print time, and the price to charge. No spreadsheet, no guessing.</p>
+      <div class="cta-row">
+        <a class="cta" href="https://play.google.com/store/apps/details?id=com.threedprintbazaar.app">▸ Get it on Google Play</a>
+        <span class="price-note">3 free estimates · $14.99 once, no subscription</span>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="label-row"><span>INPUT: 1 PHOTO</span><span>OUTPUT: COST</span></div>
+      <svg viewBox="0 0 360 300" width="100%" height="auto" role="img" aria-label="Diagram of a printed vase annotated with height, material weight, print time, and price callouts">
+        <defs>
+          <clipPath id="vaseClip">
+            <polygon points="160,40 184,46 198,66 204,96 196,128 204,160 198,192 180,222 160,236 140,222 122,192 116,160 124,128 116,96 122,66 136,46" />
+          </clipPath>
+        </defs>
+
+        <!-- print bed -->
+        <line x1="78" y1="246" x2="230" y2="246" class="dim-line" />
+        <!-- object outline -->
+        <polygon points="160,40 184,46 198,66 204,96 196,128 204,160 198,192 180,222 160,236 140,222 122,192 116,160 124,128 116,96 122,66 136,46" class="object-outline" />
+        <!-- layer lines clipped to object -->
+        <g clip-path="url(#vaseClip)">
+          <g class="layer-line">
+            <line x1="100" y1="50" x2="220" y2="50" />
+            <line x1="100" y1="62" x2="220" y2="62" />
+            <line x1="100" y1="74" x2="220" y2="74" />
+            <line x1="100" y1="86" x2="220" y2="86" />
+            <line x1="100" y1="98" x2="220" y2="98" />
+            <line x1="100" y1="110" x2="220" y2="110" />
+            <line x1="100" y1="122" x2="220" y2="122" />
+            <line x1="100" y1="134" x2="220" y2="134" />
+            <line x1="100" y1="146" x2="220" y2="146" />
+            <line x1="100" y1="158" x2="220" y2="158" />
+            <line x1="100" y1="170" x2="220" y2="170" />
+            <line x1="100" y1="182" x2="220" y2="182" />
+            <line x1="100" y1="194" x2="220" y2="194" />
+            <line x1="100" y1="206" x2="220" y2="206" />
+            <line x1="100" y1="218" x2="220" y2="218" />
+            <line x1="100" y1="230" x2="220" y2="230" />
+          </g>
+        </g>
+
+        <!-- height dimension line, left of the object -->
+        <line x1="86" y1="40" x2="86" y2="236" class="dim-line" />
+        <line x1="80" y1="40" x2="92" y2="40" class="dim-line" />
+        <line x1="80" y1="236" x2="92" y2="236" class="dim-line" />
+        <text x="66" y="142" class="callout" transform="rotate(-90 66 142)" text-anchor="middle">142 mm</text>
+
+        <!-- leader: weight -->
+        <path d="M198,76 L260,54" class="leader" />
+        <circle cx="198" cy="76" r="2.5" fill="var(--accent)" />
+        <rect x="258" y="34" width="64" height="26" rx="3" class="callout-bg" />
+        <text x="290" y="51" class="callout" text-anchor="middle">127 g</text>
+
+        <!-- leader: time -->
+        <path d="M204,140 L272,140" class="leader" />
+        <circle cx="204" cy="140" r="2.5" fill="var(--accent)" />
+        <rect x="270" y="127" width="72" height="26" rx="3" class="callout-bg" />
+        <text x="306" y="144" class="callout" text-anchor="middle">4h 12m</text>
+
+        <!-- leader: price -->
+        <path d="M188,210 L258,232" class="leader" />
+        <circle cx="188" cy="210" r="2.5" fill="var(--accent)" />
+        <rect x="256" y="219" width="68" height="26" rx="3" class="callout-bg" />
+        <text x="290" y="236" class="callout" text-anchor="middle" style="font-weight:600;">$18.40</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">01 — How it works</div>
+    <h2>Three taps between a photo and a price.</h2>
+    <div class="steps">
+      <div class="step">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-2.5h5L16 7"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+        <div class="num">STEP 01</div>
+        <h3>Snap the print</h3>
+        <p>Photograph the model, or any finished print, straight from your library or camera.</p>
+      </div>
+      <div class="step">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="12" cy="17" r="3"/></svg>
+        <div class="num">STEP 02</div>
+        <h3>Confirm the material</h3>
+        <p>PLA, PETG, ABS, resin and more — the app guesses from the photo, you can adjust it.</p>
+      </div>
+      <div class="step">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="19" cy="17" r="2.5"/></svg>
+        <div class="num">STEP 03</div>
+        <h3>Get the number</h3>
+        <p>Material weight, print time, and total cost — add your markup and send a quote.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">02 — Who it's for</div>
+    <h2>Built for guessing less.</h2>
+    <div class="audience">
+      <div class="audience-card">
+        <span class="tag">Hobbyist</span>
+        <h3>"What did this actually cost me?"</h3>
+        <p>Curious what that cosplay prop or miniature cost in filament and time? Get a real answer instead of a guess.</p>
+      </div>
+      <div class="audience-card">
+        <span class="tag">Seller</span>
+        <h3>"What do I charge this customer?"</h3>
+        <p>Set your own hourly rate and markup, then generate a shareable quote card for Etsy orders and commissions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">03 — Spec sheet</div>
+    <h2>What's inside.</h2>
+    <table class="spec">
+      <tr><td>Input</td><td>One photo — camera, library, or pasted from clipboard</td></tr>
+      <tr><td>Materials</td><td>PLA, PETG, ABS, resin, and more, with real densities and prices built in</td></tr>
+      <tr><td>Output</td><td>Material weight, print time, and total cost</td></tr>
+      <tr><td>Pricing tools</td><td>Custom hourly rate and markup for jobs you're selling</td></tr>
+      <tr><td>Sharing</td><td>One-tap quote card you can send straight to a customer</td></tr>
+      <tr><td>Platform</td><td>Android — 3 free estimates, then $14.99 once, no subscription</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="eyebrow">04 — FAQ</div>
+    <h2>Common questions.</h2>
+
+    <div class="faq-item">
+      <h3>Is there an app that takes a picture of a 3D print and gives you a price based on material cost?</h3>
+      <p>Yes — that's exactly what 3D Print Cost Calculator does. Photograph the print, confirm the material, and it estimates material weight, print time, and total cost in under a minute.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How accurate is a cost estimate from just a photo?</h3>
+      <p>It's an estimate, not a slicer-grade measurement — it's built to be close enough to quote a customer with confidence, especially once you confirm the material and, if you want more precision, enter the object's real dimensions instead of letting the app guess them.</p>
+    </div>
+    <div class="faq-item">
+      <h3>What materials and printer types does it support?</h3>
+      <p>FDM filaments like PLA, PETG, and ABS, plus resin for SLA/MSLA printers, with real densities and prices built into the material catalog.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Can I send the price to a customer?</h3>
+      <p>Yes. Add your markup and tap Save &amp; Share Quote to generate a shareable quote card — handy for Etsy orders, conventions, and commission work.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Is it free?</h3>
+      <p>You get 3 free estimates to try it. After that it's a single $14.99 unlock — no subscription, yours to keep with updates.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Is it available on iPhone?</h3>
+      <p>Not yet — it's currently Android only, on Google Play.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span class="mono">3D PRINT COST CALCULATOR</span>
+    <a class="cta" href="https://play.google.com/store/apps/details?id=com.threedprintbazaar.app">▸ Get it on Google Play</a>
+  </footer>
+
+</div>
+</body>
+</html>
